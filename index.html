@@ -123,6 +123,8 @@ $('#net').textContent=navigator.onLine?'● İnternet var':'● Çevrimdışı';
 window.addEventListener('online',()=>$('#net').textContent='● İnternet var');
 window.addEventListener('offline',()=>$('#net').textContent='● Çevrimdışı');
 restore();
-if('serviceWorker'in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
 </script>
 </body></html>
