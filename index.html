@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07111f">
+<meta name="description" content="EMRE AI kişisel asistan prototipi">
+<link rel="manifest" href="manifest.json">
+<title>EMRE AI</title>
+<style>
+:root{color-scheme:dark;--bg:#07111f;--panel:#101e31;--panel2:#14263d;--text:#eef6ff;--muted:#9db0c8;--cyan:#48d9ef;--line:#263b55}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -10%,#183d60 0,#07111f 45%);color:var(--text);font:16px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+.app{max-width:760px;margin:auto;min-height:100vh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom)}
+header{display:flex;align-items:center;gap:12px;padding:18px 4px 14px;border-bottom:1px solid var(--line)}
+.logo{width:44px;height:44px;border-radius:15px;background:linear-gradient(145deg,#46e2f2,#2368bd);display:grid;place-items:center;color:#061321;font-weight:900;font-size:20px;box-shadow:0 0 28px #36cde455}
+.brand{flex:1}.brand h1{font-size:19px;letter-spacing:2px;margin:0}.brand small{color:var(--muted)}.status{font-size:11px;color:#8de8bd;border:1px solid #28644c;border-radius:30px;padding:6px 9px}
+main{flex:1;display:flex;flex-direction:column;padding:18px 0 12px;gap:14px}
+.hero{text-align:center;padding:20px 12px 12px}.orb{width:112px;height:112px;margin:0 auto 14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#d5ffff,#53d9f3 20%,#2166b8 58%,#10274c 76%);box-shadow:0 0 30px #36cde477,0 0 75px #287dc544;position:relative}.orb:after{content:"";position:absolute;inset:13px;border:1px solid #d6ffff88;border-radius:50%}.hero h2{margin:0 0 5px;font-size:22px}.hero p{margin:0;color:var(--muted);font-size:13px}
+.notice{background:#13263a;border:1px solid #29425e;border-radius:14px;padding:11px 13px;color:#b9cce1;font-size:12px;line-height:1.45}
+.messages{display:flex;flex-direction:column;gap:10px;padding:4px 0}.msg{max-width:88%;padding:12px 14px;border-radius:17px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}.bot{align-self:flex-start;background:var(--panel);border:1px solid var(--line);border-bottom-left-radius:5px}.user{align-self:flex-end;background:linear-gradient(135deg,#155b88,#17416b);border-bottom-right-radius:5px}.msg small{display:block;color:#a9bfd6;font-size:10px;margin-bottom:4px}.photo{max-width:100%;max-height:220px;display:block;border-radius:12px;margin-top:8px}
+.quick{display:flex;gap:8px;overflow:auto;padding:2px 0 8px}.quick button{white-space:nowrap;border:1px solid var(--line);background:#102138;color:#d7e9fa;border-radius:22px;padding:9px 12px;font-size:12px}
+.composer{position:sticky;bottom:0;background:linear-gradient(180deg,transparent,#07111f 15%);padding:12px 0 calc(12px + env(safe-area-inset-bottom));}
+.inputrow{display:flex;align-items:flex-end;gap:7px;background:#102036;border:1px solid #2a4562;border-radius:20px;padding:7px}
+textarea{flex:1;resize:none;max-height:110px;min-height:42px;background:transparent;border:0;outline:0;color:var(--text);font:15px system-ui;padding:10px 5px}
+.tool{width:42px;height:42px;border:0;border-radius:14px;background:#1a3551;color:#dff8ff;font-size:19px}.send{background:linear-gradient(135deg,#4de1ed,#2982d0);color:#041321;font-weight:900}
+.toolsnote{text-align:center;color:#7189a4;font-size:10px;margin-top:7px}
+#file{display:none}.typing{color:var(--muted);font-size:12px}
+footer{display:flex;justify-content:space-between;color:#637d99;font-size:10px;padding:4px 3px 10px}
+button{cursor:pointer}button:active{transform:scale(.97)}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div class="logo">E</div><div class="brand"><h1>EMRE AI</h1><small>Kişisel yapay zekâ asistanı</small></div>
+ <div class="status" id="net">● Kontrol ediliyor</div>
+</header>
+<main>
+ <section class="hero" id="hero">
+  <div class="orb"></div><h2>Merhaba Emre</h2><p>Ben EMRE AI. Sana nasıl yardımcı olabilirim?</p>
+ </section>
+ <div class="notice">İlk prototip: temel yanıtlar, sesli giriş/okuma, fotoğraf ekleme ve cihazda sohbet geçmişi. Gelişmiş yapay zekâ bağlantısı henüz kurulmadı.</div>
+ <div class="messages" id="messages" aria-live="polite">
+  <div class="msg bot"><small>EMRE AI</small>Merhaba! Şu anda ilk deneme sürümündeyim. Bana bir şey sorabilir, mikrofonla konuşabilir veya fotoğraf ekleyebilirsin.</div>
+ </div>
+ <div class="quick">
+  <button data-q="Bugün neler yapabilirim?">💡 Fikir ver</button>
+  <button data-q="Bana kendini tanıt.">🤖 Seni tanı</button>
+  <button data-q="Çevrimdışı neler yapabilirsin?">📡 Çevrimdışı</button>
+ </div>
+</main>
+<div class="composer">
+ <div class="inputrow">
+  <button class="tool" id="photoBtn" title="Fotoğraf ekle">＋</button>
+  <textarea id="prompt" rows="1" placeholder="EMRE AI'a bir şey sor..."></textarea>
+  <button class="tool" id="micBtn" title="Sesle yaz">🎙</button>
+  <button class="tool send" id="sendBtn" title="Gönder">➤</button>
+ </div>
+ <input id="file" type="file" accept="image/*" capture="environment">
+ <div class="toolsnote">Fotoğraf seçimi • Sesle yazma • Yanıtı sesli okutma</div>
+</div>
+<footer><span>EMRE AI · V1.0</span><button id="clearBtn" style="background:none;border:0;color:#8ea6bf">Sohbeti temizle</button></footer>
+</div>
+<script>
+const $=s=>document.querySelector(s), messages=$('#messages'), promptBox=$('#prompt');
+let pendingImage=null;
+const STORE='emre_ai_chat_v1';
+function addMessage(text,who='bot',imageUrl=null,save=true){
+ const d=document.createElement('div');d.className='msg '+(who==='user'?'user':'bot');
+ const label=document.createElement('small');label.textContent=who==='user'?'SEN':'EMRE AI';d.append(label,document.createTextNode(text));
+ if(imageUrl){const img=document.createElement('img');img.src=imageUrl;img.className='photo';d.append(img)}
+ messages.append(d);messages.scrollTop=messages.scrollHeight;
+ if(save) persist(); return d;
+}
+function persist(){
+ const data=[...messages.children].map(m=>({who:m.classList.contains('user')?'user':'bot',text:[...m.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join(''),img:m.querySelector('img')?.src||null}));
+ try{localStorage.setItem(STORE,JSON.stringify(data.slice(-60)))}catch(e){}
+}
+function restore(){
+ try{const data=JSON.parse(localStorage.getItem(STORE)||'[]');if(data.length){messages.innerHTML='';data.forEach(x=>addMessage(x.text,x.who,x.img,false))}}catch(e){}
+}
+function offlineAnswer(q){
+ const s=q.toLocaleLowerCase('tr-TR');
+ if(/merhaba|selam|nasılsın/.test(s))return 'Merhaba! İyiyim, teşekkür ederim. Sana nasıl yardımcı olabilirim?';
+ if(/adın|kimsin|tanıt/.test(s))return 'Ben EMRE AI. Bu ilk prototipimde temel soruları yanıtlayabiliyor, sesli giriş ve fotoğraf eklemeyi destekliyorum. Gelişmiş yapay zekâ bağlantısı sonraki aşamada eklenecek.';
+ if(/saat|tarih|bugün/.test(s))return 'Cihazının tarih ve saatine göre: '+new Date().toLocaleString('tr-TR')+'.';
+ if(/çevrimdışı|internetsiz/.test(s))return 'İnternet yokken bu prototipte temel hazır yanıtlar, sohbet geçmişi ve arayüz çalışır. Gerçek kapsamlı yerel yapay zekâ modeli henüz eklenmedi.';
+ if(/yardım|neler yap/.test(s))return 'Bana temel sorular sorabilir, mikrofon simgesiyle konuşmanı yazıya çevirebilir, fotoğraf ekleyebilir ve yanıtlarımı sesli okutabilirsin. Fotoğrafın yapay zekâ tarafından yorumlanması henüz etkin değil.';
+ if(/teşekkür/.test(s))return 'Rica ederim! Birlikte geliştirmeye devam edebiliriz.';
+ return 'Mesajını aldım. Şu an temel çevrimdışı prototip modundayım; bu nedenle genel bilgi ve derin analiz için henüz gerçek bir yapay zekâ motoruna bağlı değilim. İnternet üzerinden güvenli AI bağlantısını sonraki aşamada ekleyeceğiz.';
+}
+function speak(text){
+ if(!('speechSynthesis'in window))return;
+ speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='tr-TR';speechSynthesis.speak(u);
+}
+function send(){
+ const q=promptBox.value.trim();if(!q&&!pendingImage)return;
+ addMessage(q||'Bu fotoğrafı incele.', 'user',pendingImage);
+ promptBox.value='';promptBox.style.height='auto';
+ const hadImage=!!pendingImage;pendingImage=null;$('#file').value='';
+ const answer=hadImage?'Fotoğrafı aldım ve ekranda görüntüleyebiliyorum. Ancak bu ilk sürümde görseli yapay zekâ ile analiz etme bağlantısı henüz kurulmadı. Sonraki geliştirme aşamasında görsel analiz motorunu ekleyeceğiz.':offlineAnswer(q);
+ setTimeout(()=>{addMessage(answer);},250);
+}
+$('#sendBtn').onclick=send;
+promptBox.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
+promptBox.addEventListener('input',()=>{promptBox.style.height='auto';promptBox.style.height=Math.min(promptBox.scrollHeight,110)+'px'});
+$('#photoBtn').onclick=()=>$('#file').click();
+$('#file').onchange=e=>{
+ const f=e.target.files[0];if(!f)return;
+ if(!f.type.startsWith('image/'))return;
+ const reader=new FileReader();reader.onload=()=>{pendingImage=reader.result;addMessage('Fotoğraf hazır. Göndermek için mesaj yazabilir veya doğrudan gönder tuşuna basabilirsin.','bot',pendingImage,false)};reader.readAsDataURL(f);
+};
+$('#micBtn').onclick=()=>{
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){addMessage('Bu tarayıcıda ses tanıma desteklenmiyor. Android Chrome üzerinden mikrofon iznini kontrol et.');return}
+ const r=new SR();r.lang='tr-TR';r.interimResults=false;r.onresult=e=>{promptBox.value=e.results[0][0].transcript};r.onerror=()=>addMessage('Mikrofon kullanılamadı. Chrome ayarlarından mikrofon iznini kontrol et.');r.start();
+};
+$('#clearBtn').onclick=()=>{if(confirm('Sohbet geçmişi silinsin mi?')){messages.innerHTML='';localStorage.removeItem(STORE);addMessage('Sohbeti temizledim. Yeni bir konuşmaya başlayabiliriz.')}};
+document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{promptBox.value=b.dataset.q;send()});
+$('#net').textContent=navigator.onLine?'● İnternet var':'● Çevrimdışı';
+window.addEventListener('online',()=>$('#net').textContent='● İnternet var');
+window.addEventListener('offline',()=>$('#net').textContent='● Çevrimdışı');
+restore();
+if('serviceWorker'in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
